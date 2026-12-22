@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta name="robots" content="noindex">
+  <base href="../../../">
+  <title>静室 · 机器可读随机抽牌</title>
+  <script src="cards.js?v=agent-api-1" defer></script>
+  <script src="tarot-engine.js?v=agent-api-1" defer></script>
+  <script src="tarot-remote.js?v=agent-api-1" defer></script>
+  <script src="api/tarot/draw/page.js?v=agent-api-1" defer></script>
+  <style>
+    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    body { margin: 0; padding: 1rem; background: #0b0e12; color: #f0eadf; }
+    pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <pre id="result" aria-live="polite">{"status":"drawing"}</pre>
+</body>
+</html>

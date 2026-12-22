@@ -1,0 +1,6 @@
+name = "quiet-tarot-api"
+main = "worker.js"
+compatibility_date = "2026-08-07"
+
+[observability]
+enabled = false

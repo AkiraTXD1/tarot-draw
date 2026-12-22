@@ -3,7 +3,7 @@
  * 本文件只保存数据，不包含抽牌或界面逻辑。
  * image 为按主题索引的资源对象；文件名只服务显示层，不参与抽牌。
  */
-(function () {
+(function (root) {
   "use strict";
 
   const MINOR_RANK_SLUGS = Object.freeze({
@@ -76,7 +76,7 @@
     return makeCard(id, number, nameZh, nameEn, suit, symbol, uprightKeywords, reversedKeywords, uprightMeaning, reversedMeaning, image);
   }
 
-  window.TAROT_CARDS = Object.freeze([
+  root.TAROT_CARDS = Object.freeze([
     // 大阿卡纳（22 张）
     major(0, "愚人", "The Fool",
       ["开始", "自由", "冒险"], ["鲁莽", "迟疑", "缺乏准备"],
@@ -399,5 +399,5 @@
       "经验与纪律带来稳定成果，应以负责方式管理资源。",
       "对物质或控制的执着遮蔽长远价值，需要放宽衡量标准。", null)
   ]);
-}());
+})(typeof window !== "undefined" ? window : globalThis);
 

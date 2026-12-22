@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: 静室塔罗机器可读抽牌入口
+  version: 1.0.0
+  description: >-
+    GitHub Pages 上实际运行的浏览器抽牌入口。页面载入后使用与主站相同的
+    78 张牌库和 crypto.getRandomValues() 引擎生成并显示 JSON，不接收问题。
+servers:
+  - url: https://akiratxd1.github.io/tarot-draw
+paths:
+  /api/tarot/draw/:
+    get:
+      operationId: drawTarotInBrowser
+      summary: 在浏览器中安全随机抽取塔罗牌
+      description: >-
+        返回的 HTTP 媒体类型是 text/html；脚本执行后页面正文为机器可读 JSON。
+        GitHub Pages 是静态托管，不支持 POST。支持的 ChatGPT 浏览器可优先调用
+        主页面注册的 WebMCP Site Tool `draw_tarot`。
+      parameters:
+        - name: count
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 1
+        - name: allow_reversed
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: 自动执行抽牌并在正文中显示 JSON 的 HTML 页面
+          content:
+            text/html:
+              schema:
+                type: string
+components:
+  schemas:
+    TarotDrawResult:
+      type: object
+      required: [record_id, drawn_at, count, allow_reversed, randomness, cards]
+      properties:
+        record_id: { type: string }
+        drawn_at: { type: string, format: date-time }
+        count: { type: integer }
+        allow_reversed: { type: boolean }
+        randomness: { type: string, const: crypto.getRandomValues }
+        cards:
+          type: array
+          items:
+            type: object
+            required: [index, card_id, name_zh, name_en, orientation, is_reversed, image_url]
+            properties:
+              index: { type: integer }
+              card_id: { type: string }
+              name_zh: { type: string }
+              name_en: { type: string }
+              orientation: { type: string, enum: [正位, 逆位] }
+              is_reversed: { type: boolean }
+              image_url: { type: [string, "null"], format: uri }

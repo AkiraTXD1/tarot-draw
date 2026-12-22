@@ -42,7 +42,6 @@ const SUIT_LABELS = Object.freeze({
 const STORAGE_KEY = "quiet-tarot-reading-history-v1";
 const DECK_THEME_STORAGE_KEY = "quiet-tarot-deck-theme-v1";
 const LEGACY_HISTORY_DECK_THEME_ID = "text";
-const UINT32_RANGE = 4294967296;
 const warnedMissingDeckImages = new Set();
 let cleansingTimers = [];
 
@@ -54,47 +53,6 @@ const appState = {
   historySummaryModel: null,
   deckThemeId: window.DEFAULT_TAROT_DECK_THEME || "text"
 };
-
-/* ------------------------------
-   安全随机：只使用浏览器加密随机源
------------------------------- */
-
-/**
- * 返回 [0, maxExclusive) 内均匀分布的整数。
- * 拒绝采样消除了直接取模可能造成的微小偏差。
- */
-function secureRandomInt(maxExclusive) {
-  if (!Number.isInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > UINT32_RANGE) {
-    throw new RangeError("随机上限必须是 1 到 2^32 之间的整数。");
-  }
-
-  const randomBuffer = new Uint32Array(1);
-  const acceptedRange = UINT32_RANGE - (UINT32_RANGE % maxExclusive);
-  let value;
-
-  do {
-    window.crypto.getRandomValues(randomBuffer);
-    value = randomBuffer[0];
-  } while (value >= acceptedRange);
-
-  return value % maxExclusive;
-}
-
-/**
- * 先独立随机选牌，再用另一次随机读取决定正逆位。
- * 牌从临时池移除，所以同一牌阵绝不会重复。
- */
-function drawCards(positions) {
-  const availableCards = [...window.TAROT_CARDS];
-
-  return positions.map((position) => {
-    const cardIndex = secureRandomInt(availableCards.length);
-    const card = availableCards.splice(cardIndex, 1)[0];
-    const isReversed = secureRandomInt(2) === 1;
-
-    return Object.freeze({ position, card, isReversed });
-  });
-}
 
 /* ------------------------------
    牌面渲染：未来图片版本的唯一入口
@@ -928,7 +886,11 @@ function startReading(elements) {
   const question = elements.questionInput.value.trim() || "未填写问题";
 
   // 这一行同步完成整副结果的选取；之后的动画和点击不再参与随机。
-  const results = drawCards(spread.positions);
+  const results = window.TAROT_ENGINE.drawCards({
+    cards: window.TAROT_CARDS,
+    positions: spread.positions,
+    allowReversed: true
+  });
 
   appState.currentReading = Object.freeze({
     question,
@@ -1098,7 +1060,7 @@ function saveCurrentReading(elements) {
   }
 
   const record = {
-    id: createRecordId(),
+    id: window.TAROT_ENGINE.createRecordId(),
     deckId: appState.deckThemeId,
     createdAt: reading.createdAt,
     question: reading.question,
@@ -1130,13 +1092,6 @@ function saveCurrentReading(elements) {
   elements.saveButton.textContent = "已保存";
   elements.actionStatus.textContent = "本次记录已保存在这台设备的当前浏览器中。";
   renderHistory(elements);
-}
-
-function createRecordId() {
-  const bytes = new Uint8Array(10);
-  window.crypto.getRandomValues(bytes);
-  const randomPart = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `reading-${Date.now()}-${randomPart}`;
 }
 
 function loadHistory() {

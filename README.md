@@ -11,7 +11,7 @@
 5. 使用“牌组主题”选择文字版、经典牌组或手绘牌组；偏好会保存在当前浏览器。
 6. 历史记录位于页面底部，默认折叠。
 
-不需要安装 Node.js、包管理器或任何第三方依赖。程序不调用 AI、API 或远程服务；经典与手绘卡面都作为本地文件随项目保存。
+不需要安装 Node.js、包管理器或任何第三方依赖。程序不调用 AI 或远程服务；经典与手绘卡面都作为本地文件随项目保存，机器可读抽牌入口也在浏览器本地执行。
 
 ## 文件职责
 
@@ -152,7 +152,7 @@ assets/card-back.webp
 | 经典主题 10 张牌是否适配 | 通过 | 320px 下当前总结为双列、10 张缩略图全部加载且无横向溢出 |
 | 无图片或图片失败时是否可回退 | 通过 | 文字主题不创建卡面图像；详细牌面、总结与历史图像均有 error 移除与文字保留逻辑 |
 | 手绘牌组抽样加载是否完整 | 通过 | 大阿卡纳及权杖、圣杯、宝剑、星币样本均由相对 PNG 路径成功加载；详细牌面、总结与历史缩略图行为一致 |
-| 是否存在 API 或第三方运行时请求 | 通过 | HTML、CSS、JavaScript 中无 `fetch`、XHR、WebSocket 或远程资源；只按需读取仓库内相对 WebP |
+| 是否存在第三方运行时请求 | 通过 | 主站 HTML、CSS、JavaScript 中无 `fetch`、XHR、WebSocket 或远程资源；只按需读取仓库内相对 WebP |
 
 ### 测试环境说明
 
@@ -161,3 +161,14 @@ assets/card-back.webp
 完整手绘主题在本地纯静态服务器中完成十张牌阵回归：翻牌前不创建牌面节点；翻完后所有卡牌加载对应手绘 PNG，逆位只旋转图像。手绘→文字→经典→手绘往返切换没有改变十张牌名、牌位或正逆位，当前总结、保存、刷新后历史、历史缩略图和“查看总结”均保持同一结果，页面无横向溢出且控制台无错误。78 张来源 PNG 与项目文件 SHA-256 全部一致。
 
 原生 iPhone Safari 实机不在当前自动化环境中，最终仍建议在目标设备上确认系统字体与大尺寸 PNG 解码观感。
+
+## AI / Agent 抽牌入口
+
+主站会在支持 WebMCP Site Tools 的浏览器中注册只读工具 `draw_tarot`。工具和人工抽牌共用 `cards.js` 的 78 张牌与 `tarot-engine.js` 的 `crypto.getRandomValues()` 实现，不接收问题，也不会依据问题改牌。
+
+- 单张：`https://akiratxd1.github.io/tarot-draw/api/tarot/draw/?count=1`
+- 三张：`https://akiratxd1.github.io/tarot-draw/api/tarot/draw/?count=3`
+- 多张且仅正位：`https://akiratxd1.github.io/tarot-draw/api/tarot/draw/?count=6&allow_reversed=false`
+- GitHub Pages 实际入口的 OpenAPI 3.1 说明：`api/openapi.yaml`
+
+以上 URL 会在页面载入时立即抽牌并把结果显示成 JSON，无需点击或复制。由于 GitHub Pages 只提供静态文件，它不能接收 HTTP POST，也不能承载独立远程 MCP server。仓库中的 `serverless/cloudflare/` 和 `serverless/openapi.yaml` 提供了精确的 `POST /api/tarot/draw` 与 `/mcp` 实现，但只有在用户授权自己的 Cloudflare 免费账户并完成部署后才会成为线上服务；未部署前不得把示例 workers.dev 地址当成可用端点。

@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: 静室塔罗抽牌 API
+  version: 1.0.0
+  description: >-
+    可选 serverless 后端合同。直接复用主站 78 张牌数据与 crypto.getRandomValues()
+    抽牌引擎，不接收或分析用户问题。此合同需部署 serverless/cloudflare/ 后才会有服务地址。
+x-deployment-status: requires-user-cloudflare-authorization
+servers:
+  - url: https://quiet-tarot-api.YOUR-SUBDOMAIN.workers.dev
+paths:
+  /api/tarot/draw:
+    post:
+      operationId: drawTarot
+      summary: 安全随机抽取塔罗牌
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DrawRequest"
+      responses:
+        "200":
+          description: 抽牌成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DrawResult"
+        "400":
+          description: 参数错误
+components:
+  schemas:
+    DrawRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        count:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 1
+        allow_reversed:
+          type: boolean
+          default: true
+    DrawResult:
+      type: object
+      required: [record_id, drawn_at, count, allow_reversed, randomness, cards]
+      properties:
+        record_id: { type: string }
+        drawn_at: { type: string, format: date-time }
+        count: { type: integer }
+        allow_reversed: { type: boolean }
+        randomness: { type: string, const: crypto.getRandomValues }
+        cards:
+          type: array
+          items:
+            type: object
+            required: [index, card_id, name_zh, name_en, orientation, is_reversed, image_url]
+            properties:
+              index: { type: integer }
+              card_id: { type: string }
+              name_zh: { type: string }
+              name_en: { type: string }
+              orientation: { type: string, enum: [正位, 逆位] }
+              is_reversed: { type: boolean }
+              image_url: { type: [string, "null"], format: uri }
